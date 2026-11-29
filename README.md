@@ -27,11 +27,8 @@ How to Run:
 - In MainForm.cs, set your MySQL password in the connection string:
 
 Default Admin Login:
-Username	Password
-admin	    Admin@123
+Username: admin	Password: Admin@123
 
-Credits
-Special thanks to reem-alrashed for the Student Attendance Management System project, which served as a reference for this project. All credit for the original work goes to its author.
+Credits: Special thanks to reem-alrashed for the Student Attendance Management System project, which served as a reference for this project. All credit for the original work goes to its author.
 
-Disclaimer
-This project was made for educational purposes only as part of a school requirement. It is not intended for real-world deployment. For example, passwords are stored in plain text.
+Disclaimer: This project was made for educational purposes only as part of a school requirement. It is not intended for real-world deployment. For example, passwords are stored in plain text.
