@@ -11,25 +11,25 @@ using MySql.Data.MySqlClient;
 
 namespace StudentInformationSystem
 {
-      /* SIMS - Student Information Management System (C#, Windows Forms)
-    
-       PAPER QUICK MAP, for easy access to the requirements sa documentation 
-       PAPER 1.3 Main features   - Login, Student Sign Up, Dashboard counts,
-                                      Student Records (Add / Edit / Delete),
-                                      Pending Registrations, Manage Teachers,
-                                      Teacher Sign Up (one-time invite codes)
-       PAPER 2.2 Problem solving - one #region per feature (see region names)
-       PAPER 3   Program flow    - Welcome - Login or Sign Up - Dashboard - pages from the menu
-       PAPER 4   Program code    - this whole file (MainForm.cs)
-       PAPER 5.1 Conditionals and Loops
-       PAPER 5.2 Functions (methods with parameters / return values)
-       PAPER 5.3 GUI Programming (controls + Click events)
-       PAPER 5.4 Classes and Collections (List<T>, LINQ)
-       PAPER 6.2 Libraries: MySql.Data (NuGet package) + Windows Forms (built in)
-       PAPER 7.2 MySQL database: load at startup + save after every change (region 9)
-    
-    Data is saved in a MySQL database (sims_db). If MySQL cannot be reached, the app still runs
-    but keeps everything in memory only (it resets when the app closes). */
+    /* SIMS - Student Information Management System (C#, Windows Forms)
+
+     PAPER QUICK MAP, for easy access to the requirements sa documentation 
+     PAPER 1.3 Main features   - Login, Student Sign Up, Dashboard counts,
+                                    Student Records (Add / Edit / Delete),
+                                    Pending Registrations, Manage Teachers,
+                                    Teacher Sign Up (one-time invite codes)
+     PAPER 2.2 Problem solving - one #region per feature (see region names)
+     PAPER 3   Program flow    - Welcome - Login or Sign Up - Dashboard - pages from the menu
+     PAPER 4   Program code    - this whole file (MainForm.cs)
+     PAPER 5.1 Conditionals and Loops
+     PAPER 5.2 Functions (methods with parameters / return values)
+     PAPER 5.3 GUI Programming (controls + Click events)
+     PAPER 5.4 Classes and Collections (List<T>, LINQ)
+     PAPER 6.2 Libraries: MySql.Data (NuGet package) + Windows Forms (built in)
+     PAPER 7.2 MySQL database: load at startup + save after every change (region 9)
+
+  Data is saved in a MySQL database (sims_db). If MySQL cannot be reached, the app still runs
+  but keeps everything in memory only (it resets when the app closes). */
 
     public class MainForm : Form
     {
@@ -47,9 +47,9 @@ namespace StudentInformationSystem
         private readonly List<InviteCode> inviteCodes = new List<InviteCode>();
         private Account currentAccount;
         private Panel header, sidebar, content;
-        private Label pageTitle, pageDescription;
         private DataGridView table;
         private bool menuOpen;
+        private bool databaseAvailable = false;   // PAPER 7.2 becomes true only if MySQL loaded successfully
 
         // administrator details
         private const string InitialAdminUsername = "admin";
@@ -223,6 +223,7 @@ namespace StudentInformationSystem
                 AutoSize = true
             });
             Controls.Add(center);
+            Resize -= WelcomeResize;   // avoids adding the same handler again after every logout
             Resize += WelcomeResize;
             CenterWelcome(center);
         }
@@ -436,6 +437,7 @@ namespace StudentInformationSystem
                 AutoScroll = true
             };
             Controls.Add(content); Controls.Add(sidebar); Controls.Add(header);
+            Resize -= DashboardResize;   // avoids adding the same handler again after every login
             Resize += DashboardResize;
             ShowDashboardPage(); UpdateLayout();
         }
@@ -723,7 +725,7 @@ namespace StudentInformationSystem
         #region 6. Student Records (Add / Edit / Delete)  [PAPER 1.3 / 2.2]
         private void ShowStudentsPage()
         {
-            SetPage("Students", "Add, edit, search, and manage student records");
+            SetPage("Students", "Add, edit, and manage student records");
             Button add = MakeButton("Add Student", 35, 100, 125, 35, Yellow, DarkBrown);
             add.Click += (s, e) => EditStudent(null); content.Controls.Add(add);
             table = MakeTable(new[] { "Student ID", "Name", "Course", "Year Level", "Status", "Grades" }, 35, 150, 790, 330);
@@ -920,7 +922,6 @@ namespace StudentInformationSystem
         }
 
         // Makes a code like T-4K9Q. Look-alike characters (0/O, 1/I) are left out so it is easy to read out loud
-
         // PAPER 5.1 Loops: a for loop builds the 4 characters; do/while repeats if the code already exists
         private string NewInviteCode()
         {
@@ -947,9 +948,9 @@ namespace StudentInformationSystem
            - While the app runs, students/accounts/invite codes live in the lists (fast and simple)
            - When the app starts, LoadFromDatabase() fills those lists from MySQL
            - After every change (add, edit, delete, approve, register), SaveToDatabase() saves them to MySQL
-        private bool databaseAvailable = false; becomes true only if MySQL loaded successfully
+           - databaseAvailable (declared in region 1) becomes true only if MySQL loaded successfully
 
-        Runs once at startup. If MySQL cannot be reached, the app still works but keeps data in memory only */
+           LoadFromDatabase runs once at startup. If MySQL cannot be reached, the app still works but keeps data in memory only */
         private void LoadFromDatabase()
         {
             try
@@ -1013,7 +1014,7 @@ namespace StudentInformationSystem
                 accounts.Clear(); accounts.AddRange(loadedAccounts);
                 inviteCodes.Clear(); inviteCodes.AddRange(loadedCodes);
 
-                // PAPER 5.1 Conditionals: the admin account must always exist, even if the table was emptied
+                // [PAPER 5.1] Conditionals: the admin account must always exist, even if the table was emptied
                 if (!accounts.Any(a => a.Role == "Admin"))
                     accounts.Add(new Account
                     {
