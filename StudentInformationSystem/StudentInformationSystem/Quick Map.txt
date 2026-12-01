@@ -1,0 +1,16 @@
+QUICK MAP, for easy access to the requirements sa documentation
+PAPER 1.3 Main features   - Login, Student Sign Up, Dashboard counts,
+                            Student Records (Add / Edit / Delete),
+                            Pending Registrations, Manage Teachers,
+                            Teacher Sign Up (one-time invite codes)
+PAPER 2.2 Problem solving - one #region per feature (see region names)
+PAPER 3   Program flow    - Welcome - Login or Sign Up - Dashboard - pages from the menu
+PAPER 4   Program code    - MainForm.cs (back end) + MainForm.UI.cs (front end)
+PAPER 5.1 Conditionals and Loops
+PAPER 5.2 Functions (methods with parameters / return values)
+PAPER 5.3 GUI Programming (controls + Click events)
+PAPER 5.4 Classes and Collections (List<T>, LINQ)
+PAPER 6.2 Libraries: MySql.Data (NuGet package) + Windows Forms (built in)
+PAPER 7.2 MySQL database: load at startup + save after every change (region 9)
+    
+Data is saved in a MySQL database (sims_db). If MySQL cannot be reached, the app still runs but keeps everything in memory only (it resets when the app closes). 
